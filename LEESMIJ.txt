@@ -1,0 +1,22 @@
+KOOPJES OP JE TELEFOON (iPhone en Samsung)
+==========================================
+
+1. Pak deze zip uit. In de map "Koopjes" staan 7 bestanden.
+2. GitHub: maak een nieuwe repository "Koopjes" (Public).
+3. Klik op "uploading an existing file" en sleep de 6 bestanden erin
+   (index.html, manifest.webmanifest, sw.js, icon-180.png, icon-192.png, icon-512.png).
+   LEESMIJ.txt hoeft niet mee. Klik op Commit changes.
+4. Settings > Pages > Branch: main, map /(root) > Save. Wacht 1-2 minuten.
+5. Je adres: https://<jouw-gebruikersnaam>.github.io/Koopjes/
+
+INSTALLEREN
+- Samsung: open het adres in Google Chrome > menu (3 puntjes) > App installeren.
+- iPhone: open het adres in Safari > deelknop > Zet op beginscherm.
+
+EERSTE KEER
+- Sta locatie toe (voor supermarkten in de buurt en openingstijden).
+- Tik op het tandwiel en vul je Gemini-sleutel in. Staat Paraat op hetzelfde
+  GitHub-adres, dan wordt de sleutel vaak al automatisch gevonden.
+
+Er staat niets geheims in deze bestanden: je sleutel, zoekopdrachten en
+bewaarde koopjes blijven alleen op je eigen telefoon.

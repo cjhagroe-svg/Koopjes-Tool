@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Koopjes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Koopjes Tool</title>
+<style>
+  :root { --groen: #059669; --groen2: #10b981; --oranje: #f97316; --roze: #ec4899; --bg: #f3fbf8; --kaart: #fff; --tekst: #0f172a; --zacht: #64748b; --rand: #e2e8f0; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--tekst); min-height: 100vh;
+         background: radial-gradient(1200px 500px at 100% 0%, #fff1e6 0%, rgba(255,241,230,0) 60%), radial-gradient(900px 600px at 0% 100%, #e0f2fe 0%, rgba(224,242,254,0) 60%), linear-gradient(180deg, #ecfdf5 0%, #f8fafc 45%, #fff7ed 100%); background-attachment: fixed; }
+  button, input, select { font: inherit; }
+  svg.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  .hero { background: linear-gradient(120deg, #047857 0%, #059669 30%, #0d9488 60%, #0891b2 100%); color: #fff; padding: calc(24px + env(safe-area-inset-top)) 18px 84px; position: relative; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; width: 320px; height: 320px; right: -90px; top: -120px; border-radius: 50%; background: radial-gradient(circle, rgba(251,146,60,.65), rgba(236,72,153,.25) 45%, rgba(236,72,153,0) 70%); }
+  .hero::after { content: ""; position: absolute; width: 220px; height: 220px; left: -70px; bottom: -110px; border-radius: 50%; background: radial-gradient(circle, rgba(253,224,71,.45), rgba(253,224,71,0) 70%); }
+  .golf { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 46px; display: block; }
+  .hero-in { max-width: 720px; margin: 0 auto; position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; }
+  .logo { width: 62px; height: 62px; flex-shrink: 0; filter: drop-shadow(0 8px 18px rgba(0,0,0,.25)); }
+  .hero h1 { margin: 0; font-size: 30px; font-weight: 900; letter-spacing: .3px; text-shadow: 0 2px 10px rgba(0,0,0,.15); }
+  .hero h1 span { color: #fde68a; }
+  .hero p { margin: 2px 0 0; opacity: .88; font-size: 14px; }
+  .tandwiel { margin-left: auto; background: rgba(255,255,255,.16); border: 0; color: #fff; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; }
+
+  .inhoud { max-width: 720px; margin: -48px auto 0; padding: 0 14px calc(30px + env(safe-area-inset-bottom)); position: relative; z-index: 1; }
+  .zoekkaart { background: rgba(255,255,255,.96); border-radius: 24px; padding: 16px; box-shadow: 0 18px 40px rgba(4,120,87,.14), 0 2px 6px rgba(15,23,42,.05); border: 1px solid rgba(16,185,129,.15); }
+  .zoekrij { display: flex; gap: 8px; }
+  .zoekveld { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: #f0fdf9; border: 2px solid transparent; border-radius: 14px; padding: 0 12px; }
+  .zoekveld:focus-within { border-color: var(--groen2); background: #fff; }
+  .zoekveld input { flex: 1; border: 0; background: transparent; padding: 14px 0; font-size: 17px; outline: none; min-width: 0; }
+  .zoekknop { flex-shrink: 0; border: 0; border-radius: 14px; padding: 0 22px; background: linear-gradient(135deg, #fb923c, #f97316 45%, #ec4899); box-shadow: 0 6px 16px rgba(249,115,22,.35); color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .zoekknop:disabled { opacity: .6; cursor: wait; }
+  .modus { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; background: #ecfdf5; border-radius: 14px; padding: 4px; margin-bottom: 12px; }
+  .modus button { border: 0; background: transparent; border-radius: 11px; padding: 10px 6px; font-weight: 700; font-size: 14.5px; color: #475569; cursor: pointer; }
+  .modus button.aan { background: linear-gradient(135deg, #10b981, #0d9488); color: #fff; box-shadow: 0 4px 12px rgba(5,150,105,.3); }
+  .tip { font-size: 12.5px; color: var(--zacht); margin-top: 8px; display: none; }
+  .soort { display: inline-block; margin: 6px 0 0 6px; background: #eef2ff; color: #3730a3; border-radius: 8px; padding: 2px 8px; font-size: 12.5px; font-weight: 600; }
+  .locrij { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--zacht); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+  .chip.grijs { background: #f8fafc; color: #334155; border-color: var(--rand); }
+  .locrij select { border: 1px solid var(--rand); border-radius: 999px; padding: 6px 10px; background: #fff; font-size: 13.5px; }
+  .handmatig { display: none; margin-top: 10px; gap: 8px; }
+  .handmatig input { flex: 1; border: 1.5px solid var(--rand); border-radius: 12px; padding: 10px 12px; font-size: 16px; }
+  .handmatig button { border: 0; border-radius: 12px; background: var(--groen); color: #fff; padding: 0 16px; font-weight: 600; cursor: pointer; }
+  .recent { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .recent button { border: 1px solid var(--rand); background: #fff; color: #334155; border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; }
+  .winkels { margin-top: 10px; font-size: 12.5px; color: var(--zacht); line-height: 1.5; }
+
+  .mic { border: 0; background: transparent; color: #64748b; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .mic:hover { background: #e2e8f0; } .mic.luistert { background: #fee2e2; color: #dc2626; animation: puls 1s infinite; }
+  @keyframes puls { 50% { box-shadow: 0 0 0 6px rgba(220,38,38,.15); } }
+  .voorbeelden { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; font-size: 13px; color: var(--zacht); }
+  .voorbeelden button { border: 1px solid #fed7aa; background: linear-gradient(135deg, #fff7ed, #fdf2f8); color: #9a3412; font-weight: 600; border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; }
+  .bewaardblok { margin-top: 14px; background: var(--kaart); border-radius: 18px; padding: 12px 14px; box-shadow: 0 4px 16px rgba(15,23,42,.06); display: none; }
+  .bewaardblok summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; align-items: center; gap: 8px; }
+  .bewaardblok summary::-webkit-details-marker { display: none; }
+  .teller { background: var(--oranje); color: #fff; border-radius: 999px; font-size: 12px; padding: 1px 8px; }
+  .bw { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+  .bw:last-of-type { border-bottom: 0; } .bw.weg { opacity: .5; }
+  .bw-r { text-align: right; font-size: 12.5px; color: var(--zacht); white-space: nowrap; } .bw-r .rood { color: #c2410c; font-weight: 700; }
+  .bw-k { display: flex; gap: 6px; justify-content: flex-end; margin-top: 4px; }
+  .bw-k a, .bw-k button { border: 1px solid var(--rand); background: #fff; border-radius: 8px; width: 30px; height: 28px; display: grid; place-items: center; cursor: pointer; color: #334155; text-decoration: none; }
+  .samenvatting { background: linear-gradient(135deg, #fef3c7, #ecfdf5 60%, #e0f2fe); border: 1px solid #fde68a; border-radius: 16px; padding: 12px 14px; font-size: 14.5px; display: grid; gap: 4px; margin-bottom: 10px; color: #064e3b; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 0 2px 12px; }
+  .schakel { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .schakel input { width: 18px; height: 18px; accent-color: var(--groen); }
+  .seg { display: flex; background: #e2e8f0; border-radius: 11px; padding: 3px; }
+  .seg button { border: 0; background: transparent; border-radius: 9px; padding: 6px 10px; font-size: 13px; font-weight: 600; color: #475569; cursor: pointer; }
+  .seg button.aan { background: #fff; color: var(--groen); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .stip { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .labels { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .labels .actie, .labels .geen, .labels .soort { margin: 0; }
+  .openst { display: inline-block; margin: 5px 0 2px; font-size: 12.5px; font-weight: 600; border-radius: 8px; padding: 3px 9px; border: 1.5px solid; }
+  .openst b { font-weight: 800; letter-spacing: .3px; } .openst small { font-weight: 500; opacity: .8; }
+  .openst.open { color: #065f46; background: #d1fae5; border-color: #34d399; }
+  .openst.bijna { color: #92400e; background: #fef3c7; border-color: #f59e0b; }
+  .openst.dicht { color: #991b1b; background: #fee2e2; border-color: #f87171; }
+  .openst.onbekend { color: #475569; background: #f1f5f9; border-color: #cbd5e1; font-weight: 500; }
+  .ak.altopen { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; grid-column: 1 / -1; }
+  .geenopen { grid-column: 1 / -1; font-size: 12.5px; color: var(--zacht); text-align: center; }
+  .fsoort { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 10px; margin: 16px 0 0; scrollbar-width: none; }
+  .fsoort::-webkit-scrollbar { display: none; }
+  .fsoort button { flex-shrink: 0; border: 1.5px solid #c7d2fe; background: #fff; color: #3730a3; border-radius: 999px; padding: 7px 13px; font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .fsoort button.aan { background: linear-gradient(135deg, #6366f1, #7c3aed); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(99,102,241,.3); }
+  .fgrid { display: grid; gap: 12px; }
+  @media (min-width: 700px) { .fgrid { grid-template-columns: 1fr 1fr; } }
+  .fkaart { background: #fff; border-radius: 20px; padding: 14px; box-shadow: 0 8px 24px rgba(15,23,42,.07); display: grid; gap: 10px; align-content: start; }
+  .fkop { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; } .fkop b { font-size: 17px; } .fkop .openst { margin: 0; }
+  .fweek { border-radius: 14px; padding: 10px 12px; display: grid; gap: 6px; }
+  .fweek.nu { background: linear-gradient(135deg, #ecfdf5, #f0fdfa); border: 1.5px solid #6ee7b7; }
+  .fweek.volg { background: linear-gradient(135deg, #eff6ff, #f5f3ff); border: 1.5px solid #c4b5fd; }
+  .flabel { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: #047857; }
+  .fweek.volg .flabel { color: #6d28d9; }
+  .fper { font-weight: 700; font-size: 15px; } .fper.grijs { color: var(--zacht); font-weight: 600; font-size: 14px; }
+  .fbijna { background: #fed7aa; color: #9a3412; border-radius: 6px; padding: 1px 6px; font-size: 12px; } .fnog { color: #047857; font-size: 12.5px; font-weight: 600; }
+  .fnieuw { background: #7c3aed; color: #fff; border-radius: 6px; padding: 1px 6px; font-size: 11.5px; }
+  .ftop { margin: 0; padding-left: 18px; font-size: 13px; color: #334155; }
+  .fknop { justify-content: center; } .fweek.nu .fknop { background: #059669; color: #fff; border-color: transparent; } .fweek.volg .fknop { background: #7c3aed; color: #fff; border-color: transparent; }
+  .fweek .fknop.licht { background: #fff; color: #6d28d9; border-color: #c4b5fd; }
+  .fkaart .ak.nav { justify-content: center; }
+  .frij { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  @media (max-width: 480px) { .modus button { font-size: 13px; padding: 10px 2px; } .modus .lang { display: none; } }
+  .feest { background: #fdf2f8; border: 1px solid #fbcfe8; color: #9d174d; border-radius: 14px; padding: 10px 12px; font-size: 13.5px; margin-bottom: 10px; }
+  .vestiging { margin-top: 6px; font-size: 12.5px; color: #0f766e; font-weight: 600; }
+  .bespaar { display: inline-block; background: #ecfdf5; color: #047857; border-radius: 8px; padding: 2px 8px; font-size: 12.5px; font-weight: 700; }
+  .totveld { margin-top: 8px; border: 2px solid #34d399; background: #ecfdf5; border-radius: 12px; padding: 6px 10px; text-align: center; min-width: 118px; }
+  .totveld small { display: block; font-size: 11px; font-weight: 700; color: #047857; text-transform: uppercase; letter-spacing: .4px; }
+  .totveld b { display: block; font-size: 15.5px; color: #064e3b; }
+  .totveld span { display: block; font-size: 12px; color: #047857; }
+  .totveld.bijna { border-color: #fb923c; background: #fff7ed; } .totveld.bijna small, .totveld.bijna span { color: #c2410c; } .totveld.bijna b { color: #7c2d12; }
+  .totveld.onbekend { border-color: #cbd5e1; background: #f8fafc; } .totveld.onbekend small, .totveld.onbekend span { color: #64748b; } .totveld.onbekend b { color: #334155; }
+  .acties { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 6px; border-top: 1px solid #f1f5f9; padding-top: 10px; margin-top: 2px; }
+  .ak { border: 1px solid var(--rand); background: #fff; color: #334155; border-radius: 10px; padding: 7px 10px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+  @media (max-width: 400px) { .acties .ak { padding: 7px 4px; font-size: 12.5px; } }
+  .ak:hover { background: #f0fdfa; border-color: #99f6e4; }
+  .ak.nav { background: linear-gradient(135deg, #10b981, #0d9488); color: #fff; border-color: transparent; } .ak.breed { width: 100%; justify-content: center; padding: 11px; }
+  .onder { margin: 4px 0 12px; }
+  .bronnen summary { cursor: pointer; }
+  .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translate(-50%, 40px); opacity: 0; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; transition: all .25s; z-index: 50; max-width: 90vw; text-align: center; }
+  .toast.zicht { opacity: 1; transform: translate(-50%, 0); }
+  .status { margin: 18px 4px 0; font-size: 14.5px; color: var(--zacht); display: flex; align-items: center; gap: 10px; }
+  .spinner { width: 20px; height: 20px; border: 3px solid #cbd5e1; border-top-color: var(--groen); border-radius: 50%; animation: draai .8s linear infinite; }
+  @keyframes draai { to { transform: rotate(360deg); } }
+  .fout { margin-top: 16px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+
+  .kop2 { margin: 22px 4px 10px; } .kop2 small { display: block; margin-top: 2px; }
+  .kop2 h2 { margin: 0; font-size: 18px; }
+  .kop2 small { color: var(--zacht); }
+  .res { background: var(--kaart); border-radius: 20px; padding: 14px; margin-bottom: 12px; box-shadow: 0 8px 24px rgba(15,23,42,.07); transition: transform .12s ease, box-shadow .12s ease; display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; border: 2px solid transparent; }
+  .res:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(15,23,42,.10); }
+  .res.eerste { border-color: #fbbf24; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 40%); }
+  .foto { width: 64px; height: 64px; border-radius: 14px; object-fit: contain; background: #fff; border: 1px solid #eef2f7; flex-shrink: 0; }
+  .foto.leeg { display: grid; place-items: center; font-size: 28px; background: linear-gradient(135deg, #ecfdf5, #e0f2fe); border: 0; }
+  .met-foto { display: flex; gap: 12px; align-items: flex-start; } .met-foto > div { min-width: 0; }
+  .rang { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-weight: 900; font-size: 18px; color: #fff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+  .naam { font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .naam .km { font-weight: 500; font-size: 12.5px; color: var(--zacht); }
+  .prod { font-size: 13.5px; color: #334155; margin-top: 2px; }
+  .actie { display: inline-block; margin-top: 6px; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; border-radius: 8px; padding: 2px 8px; font-size: 12.5px; font-weight: 700; }
+  .geen { display: inline-block; margin-top: 6px; background: #f1f5f9; color: #475569; border-radius: 8px; padding: 2px 8px; font-size: 12.5px; font-weight: 600; }
+  .rechts { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
+  .prijs { font-size: 22px; font-weight: 800; color: var(--groen); white-space: nowrap; }
+  .oud { font-size: 13px; color: #94a3b8; text-decoration: line-through; }
+  .perkg { font-size: 12px; color: var(--zacht); white-space: nowrap; }
+  .geldig { margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; background: #ecfdf5; color: #065f46; border-radius: 8px; padding: 3px 8px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  .geldig.bijna { background: #fef3c7; color: #92400e; }
+  .bronlink { grid-column: 2 / -1; font-size: 12.5px; }
+  .bronlink a { color: var(--groen); }
+  @media (max-width: 520px) { .res { grid-template-columns: 38px 1fr; } .rang { width: 38px; height: 38px; font-size: 16px; }
+    .rechts { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; text-align: left; gap: 10px; }
+    .totveld { margin-top: 0; } }
+  .kop2 small a { color: var(--groen); }
+  .bronnen { background: var(--kaart); border-radius: 16px; padding: 12px 14px; font-size: 13px; color: var(--zacht); }
+  .bronnen ul { margin: 6px 0 0; padding-left: 18px; } .bronnen a { color: var(--groen); }
+  .let { margin-top: 12px; font-size: 12.5px; color: var(--zacht); text-align: center; line-height: 1.5; }
+
+  dialog { border: 0; border-radius: 20px; padding: 20px; width: min(92vw, 460px); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  dialog::backdrop { background: rgba(15,23,42,.45); }
+  dialog h3 { margin: 0 0 6px; } dialog p { margin: 0 0 10px; font-size: 14px; color: var(--zacht); }
+  dialog label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 6px; }
+  dialog input { width: 100%; border: 1.5px solid var(--rand); border-radius: 12px; padding: 11px; font-size: 16px; }
+  dialog .knoppen { display: flex; gap: 8px; margin-top: 16px; }
+  dialog .knoppen button { flex: 1; border: 0; border-radius: 12px; padding: 12px; font-weight: 700; cursor: pointer; }
+  .prim { background: var(--groen); color: #fff; } .sec { background: #f1f5f9; color: #334155; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-in">
+    <svg class="logo" viewBox="0 0 64 64" aria-label="Koopjes">
+      <defs>
+        <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdba74"/><stop offset=".5" stop-color="#f97316"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+        <linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset="1" stop-color="#facc15"/></linearGradient>
+      </defs>
+      <rect x="3" y="3" width="58" height="58" rx="18" fill="url(#lg1)"/>
+      <rect x="3" y="3" width="58" height="29" rx="18" fill="#fff" opacity=".12"/>
+      <path d="M21 25 h22 l-2.2 22.5 a3 3 0 0 1-3 2.7 H26.2 a3 3 0 0 1-3-2.7 Z" fill="#fff"/>
+      <path d="M26.5 25 v-3 a5.5 5.5 0 0 1 11 0 v3" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M28 42 l8-9" stroke="#ec4899" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="28.6" cy="34.2" r="2.4" fill="none" stroke="#f97316" stroke-width="2.2"/>
+      <circle cx="35.4" cy="41" r="2.4" fill="none" stroke="#f97316" stroke-width="2.2"/>
+      <circle cx="48" cy="16" r="9" fill="url(#lg2)" stroke="#fff" stroke-width="2.5"/>
+      <path d="M48 11.2 l1.4 3 3.2.3-2.4 2.1.7 3.2-2.9-1.7-2.9 1.7.7-3.2-2.4-2.1 3.2-.3 Z" fill="#ea580c"/>
+    </svg>
+    <div><h1>Koop<span>jes</span></h1><p>Altijd de goedkoopste prijs, bij jou in de buurt</p></div>
+    <button class="tandwiel" style="position:relative;z-index:1" onclick="openInstellingen()" aria-label="Instellingen" title="Instellingen"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <svg class="golf" viewBox="0 0 1440 46" preserveAspectRatio="none"><path d="M0 30 C240 0 480 46 720 26 C960 6 1200 40 1440 18 V46 H0 Z" fill="#ecfdf5"/></svg>
+</div>
+
+<div class="inhoud">
+  <div class="zoekkaart">
+    <div class="modus" role="tablist">
+      <button type="button" id="mBood" class="aan" onclick="zetModus('boodschappen')">🛒 Boodschappen</button>
+      <button type="button" id="mAlles" onclick="zetModus('alles')">📦 <span class="lang">Alle </span>Producten</button>
+      <button type="button" id="mFold" onclick="zetModus('folders')">📰 Folders</button>
+    </div>
+    <form class="zoekrij" id="zoekform" onsubmit="event.preventDefault(); zoek()">
+      <label class="zoekveld"><svg class="ic" viewBox="0 0 24 24" style="color:#94a3b8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="product" type="search" placeholder="Wat zoek je? Bijv. Hak bruine bonen" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="mic" id="micKnop" onclick="startSpraak()" aria-label="Inspreken" title="Inspreken"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></label>
+      <button class="zoekknop" id="zoekknop" type="submit">Zoek</button>
+    </form>
+    <div class="locrij">
+      <span class="chip" id="locChip" onclick="bepaalLocatie()">📍 <span id="locTekst">Locatie bepalen…</span></span>
+      <span class="chip grijs" onclick="toonHandmatig()">✏️ Andere plaats</span>
+      <select id="straal" onchange="localStorage.setItem('kj_straal', this.value); if (locatie) zoekWinkels()">
+        <option value="2000">binnen 2 km</option><option value="5000" selected>binnen 5 km</option><option value="10000">binnen 10 km</option><option value="20000">binnen 20 km</option>
+      </select>
+      <select id="straalAlles" onchange="localStorage.setItem('kj_straal_alles', this.value)" style="display:none" title="Hoe ver wil je rijden naar een winkel?">
+        <option value="10">winkels tot 10 km</option><option value="20">winkels tot 20 km</option><option value="30" selected>winkels tot 30 km</option><option value="50">winkels tot 50 km</option><option value="0">alleen online</option>
+      </select>
+    </div>
+    <form class="handmatig" id="handmatig" onsubmit="event.preventDefault(); zoekPlaats()">
+      <input id="plaatsInvoer" placeholder="Plaats of postcode, bijv. Naaldwijk of 2671 AB">
+      <button type="submit">OK</button>
+    </form>
+    <div class="tip" id="tipAlles">💡 Hoe specifieker, hoe beter: noem merk en type, bijv. <i>Philips stofzuiger XB2140</i>. Bij een algemene zoekterm (bijv. <i>steelstofzuiger</i>) krijg je de goedkoopste vergelijkbare modellen. Webshops in heel Nederland tellen altijd mee; winkels tot de gekozen afstand.</div>
+    <div class="winkels" id="winkels"></div>
+    <div class="recent" id="recent"></div>
+    <div class="voorbeelden" id="vbBood">
+      <span>Probeer:</span>
+      <button type="button" onclick="voorbeeld('Douwe Egberts koffiebonen', 'boodschappen')">☕ Koffie</button>
+      <button type="button" onclick="voorbeeld('Ariel wasmiddel', 'boodschappen')">🧺 Wasmiddel</button>
+      <button type="button" onclick="voorbeeld('broccoli', 'boodschappen')">🥦 Groente</button>
+      <button type="button" onclick="voorbeeld('frisdrank (cola, Fernandes, radler en andere frisdranken)', 'boodschappen')">🥤 Frisdrank</button>
+      <button type="button" onclick="voorbeeld('kipfilet', 'boodschappen')">🥩 Vlees</button>
+      <button type="button" onclick="voorbeeld('Page toiletpapier', 'boodschappen')">🧻 Toiletpapier</button>
+      <button type="button" onclick="voorbeeld('halfvolle melk 1 liter', 'boodschappen')">🥛 Zuivel</button>
+      <button type="button" onclick="voorbeeld('Elstar appels', 'boodschappen')">🍎 Fruit</button>
+      <button type="button" onclick="voorbeeld('plantaardige melk (havermelk, sojamelk, amandelmelk, zoals Alpro en Oatly)', 'boodschappen')">🌱 Plantaardig</button>
+      <button type="button" onclick="voorbeeld('vegetarische vleesvervangers (vegaburger, vega gehakt, vega kipstukjes, zoals De Vegetarische Slager en Garden Gourmet)', 'boodschappen')">🥕 Vega</button>
+      <button type="button" onclick="voorbeeld('schoonmaakmiddel (allesreiniger, Glorix, Dettol, Cillit Bang)', 'boodschappen')">🧽 Schoonmaak</button>
+    </div>
+    <div class="voorbeelden" id="vbAlles" style="display:none">
+      <span>Probeer:</span>
+      <button type="button" onclick="voorbeeld('steelstofzuiger', 'alles')">🧹 Stofzuiger</button>
+      <button type="button" onclick="voorbeeld('airfryer', 'alles')">🍟 Airfryer</button>
+      <button type="button" onclick="voorbeeld('televisie 55 inch', 'alles')">📺 TV 55 inch</button>
+      <button type="button" onclick="voorbeeld('draadloze koptelefoon noise cancelling', 'alles')">🎧 Koptelefoon</button>
+      <button type="button" onclick="voorbeeld('wasmachine 8 kg', 'alles')">🫧 Wasmachine</button>
+      <button type="button" onclick="voorbeeld('accuboormachine', 'alles')">🔧 Boormachine</button>
+      <button type="button" onclick="voorbeeld('koffiezetapparaat', 'alles')">☕ Koffiemachine</button>
+      <button type="button" onclick="voorbeeld('robotstofzuiger', 'alles')">🤖 Robotstofzuiger</button>
+    </div>
+  </div>
+
+  <details class="bewaardblok" id="bewaardBlok">
+    <summary>⭐ Mijn koopjes <span class="teller" id="bewaardAantal">0</span></summary>
+    <div id="bewaard"></div>
+  </details>
+
+  <div id="uitvoer"></div>
+  <div class="let">Prijzen worden met AI uit actuele folders en supermarktsites gehaald. Controleer de prijs altijd in de folder of app van de supermarkt.</div>
+</div>
+
+<dialog id="instellingen">
+  <h3>Instellingen</h3>
+  <p>Voor het zoeken in de folders is een (gratis) Google Gemini API-sleutel nodig. Maak hem aan op aistudio.google.com. Hij wordt alleen op dit toestel bewaard.</p>
+  <label for="sleutel">Gemini API-sleutel</label>
+  <input id="sleutel" type="password" placeholder="AIza... of AQ..." autocomplete="off">
+  <label for="model">Model</label>
+  <input id="model" type="text">
+  <div class="knoppen"><button class="sec" onclick="instellingen.close()">Annuleren</button><button class="prim" onclick="bewaarInstellingen()">Opslaan</button></div>
+</dialog>
+
+<script>
+// ===================== INSTELLINGEN =====================
+const STANDAARD_MODEL = "gemini-3.6-flash";
+// Lukt een model niet (niet beschikbaar of geen tegoed), dan probeert de tool automatisch het volgende.
+const RESERVE_MODELLEN = ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const $ = function (id) { return document.getElementById(id); };
+function sleutel() { try { return localStorage.getItem("gemini_api_key") || ""; } catch (e) { return ""; } }
+function model() { try { const m = localStorage.getItem("kj_model"); return m || STANDAARD_MODEL; } catch (e) { return STANDAARD_MODEL; } }
+function openInstellingen() { $("sleutel").value = sleutel(); $("model").value = model(); $("instellingen").showModal(); }
+function bewaarInstellingen() {
+  const k = $("sleutel").value.trim(), m = $("model").value.trim();
+  k ? localStorage.setItem("gemini_api_key", k) : localStorage.removeItem("gemini_api_key");
+  m && m !== STANDAARD_MODEL ? localStorage.setItem("kj_model", m) : localStorage.removeItem("kj_model");
+  $("instellingen").close();
+}
+const esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+
+// ===================== MODUS =====================
+let modus = "boodschappen";
+function zetModus(m) {
+  const vorige = modus;
+  modus = m;
+  const f = m === "folders";
+  $("mFold").classList.toggle("aan", f);
+  $("zoekform").style.display = f ? "none" : "flex";
+  $("recent").style.display = f ? "none" : "flex";
+  try { localStorage.setItem("kj_modus", m); } catch (e) {}
+  $("mBood").classList.toggle("aan", m === "boodschappen");
+  $("mAlles").classList.toggle("aan", m === "alles");
+  $("product").placeholder = m === "alles" ? "Wat zoek je? Bijv. Philips steelstofzuiger" : "Wat zoek je? Bijv. Hak bruine bonen";
+  $("tipAlles").style.display = m === "alles" ? "block" : "none";
+  $("vbBood").style.display = m === "boodschappen" ? "flex" : "none";
+  $("vbAlles").style.display = m === "alles" ? "flex" : "none";
+  $("winkels").style.display = m === "alles" ? "none" : "block";
+  $("straal").style.display = m === "alles" ? "none" : "";
+  $("straalAlles").style.display = m === "alles" ? "" : "none";
+  if (f) {
+    if (vestigingenStatus === "laden" && navigator.geolocation) $("uitvoer").innerHTML = '<div class="status"><div class="spinner"></div>Supermarkten in de buurt zoeken…</div>';
+    else toonFolders();
+  } else if (vorige !== m) {
+    if (laatste && laatste.modus === m) toonResultaat(); else $("uitvoer").innerHTML = "";
+  }
+}
+
+// ===================== LOCATIE =====================
+let locatie = null;   // { lat, lon, plaats, postcode }
+let winkels = [];     // [{ keten, km }]  dichtstbijzijnde per keten binnen de gekozen straal
+let vestigingenStatus = "laden";   // "laden" | "klaar" | "fout"
+let vestigingen = {}; // { keten: [{ lat, lon, km, week, naam }] } alle vestigingen tot 15 km, op afstand
+function zetLoc(tekst) { $("locTekst").textContent = tekst; }
+function bepaalLocatie() {
+  if (!navigator.geolocation) { zetLoc("Geen GPS – kies een plaats"); vestigingenStatus = "fout"; toonHandmatig(); return; }
+  zetLoc("Locatie bepalen…");
+  navigator.geolocation.getCurrentPosition(async function (pos) {
+    locatie = { lat: pos.coords.latitude, lon: pos.coords.longitude, plaats: "", postcode: "" };
+    try {
+      const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&addressdetails=1&lat=" + locatie.lat + "&lon=" + locatie.lon, { headers: { "Accept-Language": "nl" } });
+      const a = (await r.json()).address || {};
+      locatie.plaats = a.city || a.town || a.village || a.municipality || "";
+      locatie.postcode = a.postcode || "";
+    } catch (e) {}
+    zetLoc((locatie.plaats || "Huidige locatie") + (locatie.postcode ? " · " + locatie.postcode : ""));
+    zoekWinkels();
+  }, function () { zetLoc("GPS niet toegestaan – kies een plaats"); vestigingenStatus = "fout"; if (modus === "folders") toonFolders(); else if (laatste) toonResultaat(); toonHandmatig(); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+}
+function toonHandmatig() { $("handmatig").style.display = "flex"; $("plaatsInvoer").focus(); }
+async function zoekPlaats() {
+  const q = $("plaatsInvoer").value.trim(); if (!q) return;
+  zetLoc("Zoeken…");
+  try {
+    const r = await fetch("https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?rows=1&q=" + encodeURIComponent(q));
+    const d = ((await r.json()).response || {}).docs || [];
+    if (!d.length) throw new Error("niet gevonden");
+    const m = /POINT\(([-\d.]+) ([-\d.]+)\)/.exec(d[0].centroide_ll || "");
+    locatie = { lat: parseFloat(m[2]), lon: parseFloat(m[1]), plaats: d[0].woonplaatsnaam || d[0].weergavenaam, postcode: d[0].postcode || "" };
+    zetLoc(locatie.plaats + (locatie.postcode ? " · " + locatie.postcode : ""));
+    try { localStorage.setItem("kj_plaats", q); } catch (e) {}
+    $("handmatig").style.display = "none";
+    zoekWinkels();
+  } catch (e) { zetLoc("Plaats niet gevonden – probeer opnieuw"); }
+}
+
+// Supermarktketens herkennen (OpenStreetMap)
+const KETENS = [
+  ["Albert Heijn", /albert heijn|^ah( |$)|ah to go|ah xl/i, "#00a0e2"], ["Jumbo", /jumbo/i, "#eeb717"], ["Lidl", /lidl/i, "#0050aa"], ["Aldi", /aldi/i, "#00a3e0"],
+  ["Dirk", /dirk/i, "#d6001c"], ["Plus", /^plus\b|\bplus\b/i, "#7ab51d"], ["Coop", /coop/i, "#f39200"], ["Hoogvliet", /hoogvliet/i, "#004f9f"],
+  ["Vomar", /vomar/i, "#e30613"], ["DekaMarkt", /deka/i, "#e2001a"], ["Spar", /spar/i, "#00843d"], ["Poiesz", /poiesz/i, "#e30613"],
+  ["Jan Linders", /jan linders/i, "#00843d"], ["Boni", /boni/i, "#e30613"], ["Nettorama", /nettorama/i, "#003d7c"], ["Ekoplaza", /ekoplaza/i, "#5a9a32"]
+];
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+function kleurVan(keten) { const k = KETENS.find(function (x) { return x[0] === keten; }); return k ? k[2] : "#0f766e"; }
+function afstand(a, b, c, d) { const R = 6371, r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r; const h = Math.sin(x / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+async function zoekWinkels() {
+  if (!locatie) return;
+  const straal = $("straal").value, ruim = Math.max(parseInt(straal, 10), 15000);
+  vestigingenStatus = "laden";
+  $("winkels").textContent = "Supermarkten in de buurt zoeken…";
+  try {
+    const q = '[out:json][timeout:25];(node["shop"="supermarket"](around:' + ruim + "," + locatie.lat + "," + locatie.lon + ');way["shop"="supermarket"](around:' + ruim + "," + locatie.lat + "," + locatie.lon + '););out center tags;';
+    let els = null;
+    for (const server of OVERPASS) {
+      try {
+        const ctrl = new AbortController(), t = setTimeout(function () { ctrl.abort(); }, 15000);
+        const r = await fetch(server, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctrl.signal });
+        clearTimeout(t);
+        if (!r.ok) continue;
+        els = (await r.json()).elements || [];
+        break;
+      } catch (e) { /* volgende server proberen */ }
+    }
+    if (!els) throw new Error("geen kaartserver bereikbaar");
+    const best = {}; vestigingen = {};
+    els.forEach(function (e) {
+      const t = e.tags || {}, naam = (t.brand || "") + " " + (t.name || "");
+      const k = KETENS.find(function (x) { return x[1].test(naam.trim()); }); if (!k) return;
+      const la = e.lat || (e.center && e.center.lat), lo = e.lon || (e.center && e.center.lon); if (!la) return;
+      const km = afstand(locatie.lat, locatie.lon, la, lo);
+      const plek = [t["addr:street"] ? t["addr:street"] + (t["addr:housenumber"] ? " " + t["addr:housenumber"] : "") : "", t["addr:city"] || ""].filter(Boolean).join(", ");
+      (vestigingen[k[0]] = vestigingen[k[0]] || []).push({ lat: la, lon: lo, km: km, week: leesOpeningstijden(t.opening_hours), naam: (t.name || k[0]) + (plek ? " – " + plek : "") });
+      if (km * 1000 <= straal && (!best[k[0]] || km < best[k[0]].km)) best[k[0]] = { keten: k[0], km: km, lat: la, lon: lo };
+    });
+    Object.keys(vestigingen).forEach(function (k) { vestigingen[k].sort(function (a, b) { return a.km - b.km; }); });
+    winkels = Object.values(best).sort(function (a, b) { return a.km - b.km; });
+    vestigingenStatus = "klaar";
+    $("winkels").innerHTML = winkels.length ? "In de buurt: " + winkels.map(function (w) { const st = openStatus(vestigingen[w.keten][0].week); return "<b>" + esc(w.keten) + "</b> " + w.km.toFixed(1).replace(".", ",") + " km" + (st ? (st.open ? ' <span style="color:#059669">(open)</span>' : ' <span style="color:#dc2626">(dicht)</span>') : ""); }).join(" · ")
+      : "Geen supermarkten gevonden in deze straal. Kies een grotere afstand.";
+  } catch (e) {
+    winkels = []; vestigingenStatus = "fout";
+    $("winkels").textContent = "Supermarkten in de buurt konden niet worden opgehaald; er wordt gezocht op plaatsnaam.";
+  }
+  if (modus === "folders") { toonFolders(); return; }
+  // staat er al een resultaat op het scherm? Dan bijwerken met afstanden en openingstijden
+  if (laatste && laatste.modus === "boodschappen") {
+    laatste.rij.forEach(function (r) {
+      const w = winkels.find(function (w) { return w.keten.toLowerCase() === String(r.winkel || "").toLowerCase(); });
+      if (w) { r.km = w.km; r.lat = w.lat; r.lon = w.lon; }
+    });
+    toonResultaat();
+  }
+}
+
+// ===================== OPENINGSTIJDEN =====================
+// Leest de OpenStreetMap-notatie, bijv. "Mo-Sa 08:00-21:00; Su 12:00-18:00" of "24/7".
+const DAGCODES = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+const DAGNAAM = ["ma", "di", "wo", "do", "vr", "za", "zo"];
+function minuten(t) { const m = /^(\d{1,2}):(\d{2})$/.exec(t.trim()); return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : NaN; }
+function leesOpeningstijden(str) {
+  if (!str) return null;
+  str = String(str).trim();
+  const week = [[], [], [], [], [], [], []];
+  if (/^24\/7$/.test(str)) { for (let d = 0; d < 7; d++) week[d] = [[0, 1440]]; return week; }
+  const regels = str.split(";").map(function (r) { return r.trim(); }).filter(Boolean);
+  let iets = false;
+  for (const regel of regels) {
+    if (/^(PH|SH)\b/.test(regel)) continue;                        // feestdagen: overslaan
+    const m = /^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)(?:\s*,\s*(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)*)?\s*(.*)$/.exec(regel);
+    if (!m) return null;
+    const dagen = [];
+    if (m[1]) {
+      m[1].split(",").forEach(function (deel) {
+        deel = deel.trim(); if (deel === "PH") return;
+        const [a, b] = deel.split("-"); const i = DAGCODES.indexOf(a), j = b ? DAGCODES.indexOf(b) : i;
+        if (i < 0 || j < 0) return;
+        for (let d = i; ; d = (d + 1) % 7) { dagen.push(d); if (d === j) break; }
+      });
+    } else for (let d = 0; d < 7; d++) dagen.push(d);
+    const tijden = m[2].trim();
+    let blokken = [];
+    if (/^(off|closed)$/i.test(tijden)) blokken = [];
+    else {
+      for (const t of tijden.split(",")) {
+        const [van, tot] = t.split("-");
+        if (!tot) return null;
+        const a = minuten(van), b = minuten(tot);
+        if (isNaN(a) || isNaN(b)) return null;
+        blokken.push([a, b <= a ? b + 1440 : b]);
+      }
+    }
+    dagen.forEach(function (d) { week[d] = blokken.slice(); });
+    iets = true;
+  }
+  return iets ? week : null;
+}
+function hhmm(min) { min = min % 1440; return String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0"); }
+// Geeft { open, sluit, opent, tekst, klasse } voor dit moment
+function openStatus(week, nu) {
+  if (!week) return null;
+  nu = nu || new Date();
+  const d = (nu.getDay() + 6) % 7, m = nu.getHours() * 60 + nu.getMinutes();
+  // ook een blok van gisteren dat na middernacht doorloopt
+  const gisteren = (d + 6) % 7;
+  for (const [a, b] of week[gisteren]) if (b > 1440 && m < b - 1440) return status(true, b - 1440, m);
+  for (const [a, b] of week[d]) if (m >= a && m < b) return status(true, b, m);
+  for (let i = 0; i < 7; i++) {
+    const dag = (d + i) % 7;
+    const kandidaten = week[dag].filter(function (x) { return i > 0 || x[0] > m; }).sort(function (x, y) { return x[0] - y[0]; });
+    if (kandidaten.length) {
+      const wanneer = i === 0 ? "vandaag" : i === 1 ? "morgen" : DAGNAAM[dag];
+      return { open: false, tekst: "Gesloten · opent " + wanneer + " " + hhmm(kandidaten[0][0]), klasse: "dicht" };
+    }
+  }
+  return { open: false, tekst: "Gesloten", klasse: "dicht" };
+  function status(open, eind, m) {
+    if (eind >= 1440 && eind - m > 600) return { open: true, tekst: "Open · 24 uur", klasse: "open" };
+    const rest = eind - m;
+    if (rest <= 45) return { open: true, tekst: "Sluit over " + rest + " min (" + hhmm(eind) + ")", klasse: "bijna" };
+    return { open: true, tekst: "Open · sluit om " + hhmm(eind), klasse: "open" };
+  }
+}
+// "10:00-21:00" of "gesloten" (van de AI, bij Alle producten)
+function leesVandaag(t) {
+  if (!t) return null;
+  if (/gesloten|dicht|closed/i.test(t)) { const w = [[], [], [], [], [], [], []]; return w; }
+  const m = /(\d{1,2}[:.]\d{2})\s*[-–]\s*(\d{1,2}[:.]\d{2})/.exec(t);
+  if (!m) return null;
+  const a = minuten(m[1].replace(".", ":")), b = minuten(m[2].replace(".", ":"));
+  const w = [[], [], [], [], [], [], []]; w[(new Date().getDay() + 6) % 7] = [[a, b <= a ? b + 1440 : b]];
+  return w;
+}
+function statusVandaagAlleen(week) {
+  const s = openStatus(week); if (!s) return null;
+  if (!s.open && /opent (?!vandaag)/.test(s.tekst)) s.tekst = "Vandaag gesloten";
+  return s;
+}
+
+// ===================== FEESTDAGEN =====================
+function pasen(j) { const a = j % 19, b = Math.floor(j / 100), c = j % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451); const maand = Math.floor((h + l - 7 * m + 114) / 31), dag = ((h + l - 7 * m + 114) % 31) + 1; return new Date(j, maand - 1, dag); }
+function feestdag(d) {
+  const j = d.getFullYear(), p = pasen(j), plus = function (n) { const x = new Date(p); x.setDate(x.getDate() + n); return x; };
+  const lijst = [[new Date(j, 0, 1), "Nieuwjaarsdag"], [plus(-2), "Goede Vrijdag"], [p, "1e Paasdag"], [plus(1), "2e Paasdag"], [new Date(j, 3, new Date(j, 3, 27).getDay() === 0 ? 26 : 27), "Koningsdag"],
+    [new Date(j, 4, 5), "Bevrijdingsdag"], [plus(39), "Hemelvaartsdag"], [plus(49), "1e Pinksterdag"], [plus(50), "2e Pinksterdag"], [new Date(j, 11, 24), "Kerstavond"], [new Date(j, 11, 25), "1e Kerstdag"], [new Date(j, 11, 26), "2e Kerstdag"], [new Date(j, 11, 31), "Oudejaarsdag"]];
+  const v = lijst.find(function (x) { return x[0].toDateString() === d.toDateString(); });
+  return v ? v[1] : "";
+}
+function feestdagMelding() {
+  const nu = new Date(), morgen = new Date(nu); morgen.setDate(nu.getDate() + 1);
+  const a = feestdag(nu), b = feestdag(morgen);
+  if (a) return "🎉 Vandaag is het " + a + ": openingstijden kunnen afwijken. Check de winkel even in Maps.";
+  if (b) return "🎉 Morgen is het " + b + ": openingstijden kunnen afwijken.";
+  return "";
+}
+
+// ===================== FOLDERS =====================
+const STANDAARD_KETENS = ["Albert Heijn", "Jumbo", "Lidl", "Aldi", "Dirk", "Plus", "Hoogvliet", "Coop", "Vomar", "DekaMarkt", "Spar", "Poiesz", "Jan Linders", "Boni", "Nettorama"];
+const FOLDER_SOORTEN = {
+  super: { n: "🛒 Supermarkten", ketens: null },
+  elek: { n: "📺 Elektronica", ketens: ["MediaMarkt", "Expert", "BCC", "Coolblue", "EP:", "Electro World"] },
+  drog: { n: "💊 Drogist", ketens: ["Kruidvat", "Etos", "Trekpleister", "DA Drogist", "Holland & Barrett"] },
+  waren: { n: "🛍️ Warenhuis & discount", ketens: ["Action", "HEMA", "Blokker", "Big Bazar", "Zeeman", "Xenos", "Wibra", "Lidl (non-food)", "Aldi (non-food)"] },
+  bouw: { n: "🔨 Bouwmarkt", ketens: ["Gamma", "Praxis", "Karwei", "Hornbach", "Hubo", "Formido"] },
+  wonen: { n: "🛋️ Wonen & tuin", ketens: ["IKEA", "Leen Bakker", "Kwantum", "Jysk", "Intratuin", "Tuincentrum Ranzijn", "Welkoop"] },
+  dier: { n: "🐾 Dierenwinkel", ketens: ["Pets Place", "Jumper", "Welkoop", "Discus", "Ranzijn Tuin & Dier"] }
+};
+let folderSoort = "super";
+try { folderSoort = localStorage.getItem("kj_fsoort") || "super"; } catch (e) {}
+let foldersBezig = false, laatsteFolders = null;
+function folderKetens() {
+  const S = FOLDER_SOORTEN[folderSoort] || FOLDER_SOORTEN.super;
+  if (S.ketens) return S.ketens;
+  // supermarkten: alle ketens met een vestiging binnen 15 km, dichtstbijzijnde eerst
+  const dichtbij = Object.keys(vestigingen).sort(function (a, b) { return vestigingen[a][0].km - vestigingen[b][0].km; });
+  return dichtbij.length ? dichtbij : STANDAARD_KETENS;
+}
+function kiesFolderSoort(k) { folderSoort = k; try { localStorage.setItem("kj_fsoort", k); } catch (e) {} toonFolders(); }
+function folderSoortBalk() {
+  return '<div class="fsoort">' + Object.keys(FOLDER_SOORTEN).map(function (k) { return '<button class="' + (k === folderSoort ? "aan" : "") + '" onclick="kiesFolderSoort(\'' + k + '\')">' + FOLDER_SOORTEN[k].n + "</button>"; }).join("") + "</div>";
+}
+function folderCacheSleutel() { const d = new Date(); return folderSoort + "|" + isoVandaag() + (d.getHours() < 12 ? "a" : "b") + "|" + folderKetens().join(","); }
+function leesFolderCache() { try { return JSON.parse(localStorage.getItem("kj_folders2") || "{}"); } catch (e) { return {}; } }
+function maakFolderPrompt(ketens) {
+  const sup = folderSoort === "super", plaats = locatie && locatie.plaats ? locatie.plaats : "";
+  return "Vandaag is het " + vandaag() + " (" + isoVandaag() + ").\n" +
+    (sup ? "Supermarkten: " : "Winkels (" + FOLDER_SOORTEN[folderSoort].n.replace(/^\S+\s/, "") + "): ") + ketens.join(", ") + ".\n" +
+    (!sup && plaats ? "Neem alleen winkels op die een vestiging binnen 30 km van " + plaats + " hebben, of die een landelijke folder/aanbiedingenpagina online hebben. Geef in 'vestiging' de dichtstbijzijnde vestiging (naam + plaats) als die er binnen 30 km is.\n" : "") +
+    "Heeft een winkel geen klassieke folder, gebruik dan de actuele aanbiedingen-/actiepagina.\n\n" +
+    "Zoek met Google voor ELKE " + (sup ? "supermarkt" : "winkel") + ":\n" +
+    "1. De folder/aanbiedingsweek die NU geldt: begin- en einddatum, en de link naar de folder of aanbiedingenpagina op de OFFICIËLE site van de supermarkt.\n" +
+    "2. De folder van VOLGENDE week: staat die al online? Zo ja: begin- en einddatum en link. Zo nee: wanneer verschijnt hij meestal (bijv. 'zondag 20 dec' of 'dinsdagavond').\n" +
+    "Regels: alleen officiële sites van de supermarkt gebruiken voor links. Verzin geen datums of links; laat een veld leeg als je het niet zeker weet. Geef ook 1-3 opvallende aanbiedingen per folder (kort, met prijs) als je die vindt.\n" +
+    "Antwoord UITSLUITEND met JSON, zonder uitleg:\n" +
+    '{"folders":[{"supermarkt":"winkelnaam","vestiging":"","deze_week":{"van":"JJJJ-MM-DD","tot":"JJJJ-MM-DD","url":"","toppers":["bijv. Coca-Cola 1,5 L 2 voor € 3"]},"volgende_week":{"beschikbaar":false,"van":"JJJJ-MM-DD","tot":"JJJJ-MM-DD","url":"","verwacht":"","toppers":[]}}]}';
+}
+function datumKort(iso) { return iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(iso + "T12:00:00").toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" }) : ""; }
+function periode(w) { const a = datumKort(w.van), b = datumKort(w.tot); return a && b ? a + " t/m " + b : b ? "t/m " + b : a ? "vanaf " + a : ""; }
+function zoekLink(keten, wanneer) { return "https://www.google.com/search?q=" + encodeURIComponent(keten + " folder " + wanneer); }
+function veiligeUrl(u) { return /^https:\/\//.test(u || "") ? u : ""; }
+
+async function toonFolders(vernieuw) {
+  if (foldersBezig) return;
+  const ketens = folderKetens(), k = folderCacheSleutel();
+  const alle = leesFolderCache(), c = alle[folderSoort];
+  if (!vernieuw && c && c.sleutel === k) { laatsteFolders = c; tekenFolders(); return; }
+  if (!sleutel()) { openInstellingen(); return; }
+  foldersBezig = true;
+  $("uitvoer").innerHTML = folderSoortBalk() + '<div class="status"><div class="spinner"></div>Folders van ' + ketens.length + " " + (folderSoort === "super" ? "supermarkten" : "winkels") + " ophalen… (duurt 15–40 sec.)</div>";
+  try {
+    const ant = await vraagGemini(maakFolderPrompt(ketens));
+    const d = leesJSON(ant.tekst);
+    laatsteFolders = { soort: folderSoort, sleutel: k, tijd: Date.now(), folders: d.folders || [], bronnen: ant.bronnen, model: ant.model };
+    alle[folderSoort] = laatsteFolders;
+    try { localStorage.setItem("kj_folders2", JSON.stringify(alle)); } catch (e) {}
+    tekenFolders();
+  } catch (e) {
+    $("uitvoer").innerHTML = folderSoortBalk() + '<div class="fout">Folders ophalen mislukt: ' + esc(e.message) + "</div>" + folderFallback(ketens);
+  } finally { foldersBezig = false; }
+}
+function folderFallback(ketens) {
+  return '<div class="kop2"><h2>Snel naar de folders</h2><small>Links via Google</small></div><div class="fgrid">' + ketens.map(function (n) {
+    return '<div class="fkaart"><div class="fkop"><b>' + esc(n) + '</b></div><div class="frij"><a class="ak" href="' + zoekLink(n, "deze week") + '" target="_blank" rel="noopener">📖 Deze week</a><a class="ak" href="' + zoekLink(n, "volgende week") + '" target="_blank" rel="noopener">🔜 Volgende week</a></div></div>';
+  }).join("") + "</div>";
+}
+function tekenFolders() {
+  const F = laatsteFolders; if (!F) return;
+  const volgorde = folderKetens();
+  const lijst = F.folders.slice().sort(function (a, b) { const i = volgorde.indexOf(a.supermarkt), j = volgorde.indexOf(b.supermarkt); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+  const sup = folderSoort === "super";
+  let h = folderSoortBalk() + '<div class="kop2"><h2>' + FOLDER_SOORTEN[folderSoort].n + '</h2><small>' + (sup ? (Object.keys(vestigingen).length ? lijst.length + " supermarkten binnen 15 km" : "Grote supermarkten") : lijst.length + (lijst.length === 1 ? " winkel" : " winkels") + (locatie && locatie.plaats ? " voor " + esc(locatie.plaats) + " en omgeving" : "")) + " · opgehaald om " +
+    new Date(F.tijd).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) + ' · <a href="#" onclick="toonFolders(true); return false">vernieuwen</a></small></div>';
+  const fm = feestdagMelding(); if (fm) h += '<div class="feest">' + fm + "</div>";
+  h += '<div class="fgrid">';
+  lijst.forEach(function (f) {
+    const n = f.supermarkt || "Supermarkt", dw = f.deze_week || {}, vw = f.volgende_week || {};
+    const w = winkels.find(function (x) { return x.keten.toLowerCase() === n.toLowerCase(); });
+    const v = sup ? (vestigingen[n] || [])[0] : null;
+    const vAfst = !w && v ? v.km : null;
+    const st = v ? openStatus(v.week) : null;
+    const dagenOver = dw.tot && /^\d{4}-\d{2}-\d{2}$/.test(dw.tot) ? dagenTot(dw.tot) : null;
+    const urlNu = veiligeUrl(dw.url) || zoekLink(n, "deze week"), urlVolg = veiligeUrl(vw.url);
+    const km = w ? w.km : vAfst;
+    h += '<div class="fkaart"><div class="fkop"><div><b>' + esc(n) + "</b>" + (km != null ? ' <span class="km">' + km.toFixed(1).replace(".", ",") + " km</span>" : "") + "</div>" + (v ? openLabel(st) : "") + "</div>" +
+      (!sup && f.vestiging ? '<div class="vestiging">📍 ' + esc(f.vestiging) + "</div>" : "") +
+      '<div class="fweek nu"><div class="flabel">Deze week</div><div class="fper">' + (periode(dw) ? esc(periode(dw)) : "periode onbekend") +
+        (dagenOver === 0 ? ' <span class="fbijna">laatste dag!</span>' : dagenOver === 1 ? ' <span class="fbijna">nog 1 dag</span>' : dagenOver > 1 ? ' <span class="fnog">nog ' + dagenOver + " dagen</span>" : "") + "</div>" +
+        ((dw.toppers || []).length ? '<ul class="ftop">' + dw.toppers.slice(0, 3).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "") +
+        '<a class="ak fknop" href="' + esc(urlNu) + '" target="_blank" rel="noopener">📖 Bekijk folder</a></div>' +
+      '<div class="fweek volg"><div class="flabel">Volgende week</div>' +
+        (vw.beschikbaar ? '<div class="fper">' + (periode(vw) ? esc(periode(vw)) : "al online") + ' <span class="fnieuw">nieuw</span></div>' +
+            ((vw.toppers || []).length ? '<ul class="ftop">' + vw.toppers.slice(0, 3).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "") +
+            '<a class="ak fknop" href="' + esc(urlVolg || zoekLink(n, "volgende week")) + '" target="_blank" rel="noopener">🔜 Bekijk folder</a>'
+          : '<div class="fper grijs">Nog niet online' + (vw.verwacht ? " · verwacht " + esc(vw.verwacht) : "") + '</div><a class="ak fknop licht" href="' + zoekLink(n, "volgende week") + '" target="_blank" rel="noopener">🔎 Toch zoeken</a>') +
+      "</div>" +
+      (v ? '<a class="ak nav" href="https://www.google.com/maps/dir/?api=1&destination=' + v.lat + "," + v.lon + '" target="_blank" rel="noopener">🧭 Navigeer</a>'
+         : !sup && f.vestiging ? '<a class="ak nav" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(f.vestiging) + '" target="_blank" rel="noopener">🧭 Navigeer</a>' : "") +
+      "</div>";
+  });
+  h += "</div>";
+  if (F.bronnen && F.bronnen.length) h += '<details class="bronnen"><summary><b>Gevonden bronnen (' + F.bronnen.length + ")</b></summary><ul>" + F.bronnen.slice(0, 12).map(function (b) { return '<li><a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.titel) + "</a></li>"; }).join("") + "</ul></details>";
+  h += '<div class="let">Datums en links via AI' + (F.model ? " (" + esc(F.model) + ")" : "") + ". Klopt een link niet, gebruik dan \"Toch zoeken\".</div>";
+  $("uitvoer").innerHTML = h;
+}
+
+// ===================== ZOEKEN IN FOLDERS (Gemini + Google Zoeken) =====================
+function vandaag() { return new Date().toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+function isoVandaag() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function maakPromptAlles(product) {
+  const plaats = locatie && locatie.plaats ? locatie.plaats : "Nederland";
+  const km = parseInt($("straalAlles").value, 10);
+  return "Vandaag is het " + vandaag() + " (" + isoVandaag() + ").\n" +
+    "Product: \"" + product + "\". De gebruiker woont in of bij " + plaats + ".\n\n" +
+    "Zoek met Google de ACTUELE prijzen en aanbiedingen van dit product bij Nederlandse winkels en webshops, bijv. bol.com, Coolblue, MediaMarkt, Amazon.nl, Action, Blokker, HEMA, Kruidvat, Lidl (non-food), Aldi (non-food), Praxis, Gamma, Karwei, Expert, BCC, Wehkamp, Kieskeurig/Tweakers Pricewatch voor de goedkoopste aanbieder.\n" +
+    "Regels:\n- Is het een specifiek model (merk + type), vergelijk dan exact dat model. Is het een algemene zoekterm, kies dan vergelijkbare, populaire modellen en noem per regel duidelijk welk model het is.\n" +
+    "- Alleen prijzen die vandaag gelden. Verzin niets: twijfel je, laat de winkel weg.\n" +
+    "- Geef bij een actie de einddatum als die bekend is. Vermeld of het online is, in de winkel, of beide.\n" +
+    (km > 0 ? "- Webshops die in heel Nederland leveren mogen altijd. Fysieke winkels ALLEEN als er een vestiging binnen " + km + " km van " + plaats + " is: geef dan in 'vestiging' de naam en plaats (of adres) van de dichtstbijzijnde vestiging en in 'afstand_km' de geschatte afstand vanaf " + plaats + ".\n"
+            : "- Alleen webshops die in heel Nederland leveren; geen fysieke winkels. Laat 'vestiging' leeg.\n") +
+    "- afbeelding_url = directe link naar de productfoto (jpg/png/webp) op de site van de winkel; laat leeg als je die niet zeker weet.\n" +
+    "- Tel verzendkosten mee in totaalprijs als die bekend zijn.\n- Sorteer van goedkoop naar duur op totaalprijs. Maximaal 6 winkels, alleen betrouwbare Nederlandse winkels.\n" +
+    "Antwoord UITSLUITEND met JSON in dit formaat, zonder uitleg:\n" +
+    '{"resultaten":[{"supermarkt":"winkelnaam","product":"merk + model","in_aanbieding":true,"actie":"bijv. 30% korting of Black Friday","aanbiedingsprijs":0.00,"normale_prijs":0.00,"effectieve_prijs":0.00,"verzendkosten":0.00,"waar":"online / winkel / online en winkel","vestiging":"bijv. MediaMarkt Den Haag, Leyweg (leeg bij alleen online)","afstand_km":0,"openingstijden_vandaag":"bijv. 10:00-21:00 of gesloten (leeg als onbekend)","geldig_tot":"JJJJ-MM-DD","bron_url":"","afbeelding_url":""}],"opmerking":""}';
+}
+function maakPrompt(product) {
+  const lijst = winkels.length ? winkels.map(function (w) { return w.keten + " (" + w.km.toFixed(1) + " km)"; }).join(", ")
+    : "de supermarkten die in of rond " + (locatie && locatie.plaats ? locatie.plaats : "Nederland") + " zitten";
+  return "Vandaag is het " + vandaag() + " (" + isoVandaag() + ").\n" +
+    "Product: \"" + product + "\".\n" +
+    "Supermarkten in de buurt van de gebruiker" + (locatie && locatie.plaats ? " (" + locatie.plaats + ")" : "") + ": " + lijst + ".\n\n" +
+    "Zoek met Google in de ACTUELE folders en aanbiedingspagina's van deze week (bijv. ah.nl/bonus, jumbo.com/aanbiedingen, lidl.nl, aldi.nl, dirk.nl, plus.nl, coop.nl, hoogvliet.com, vomar.nl, dekamarkt.nl, spar.nl) en op de productpagina's wat dit product nu kost bij elk van deze supermarkten.\n" +
+    "Regels:\n- Alleen aanbiedingen die vandaag geldig zijn. Verzin niets: weet je een prijs niet zeker, laat die supermarkt dan weg.\n" +
+    "- Is het product niet in de aanbieding, geef dan de normale prijs met in_aanbieding=false.\n" +
+    "- Is de zoekterm een categorie (bijv. frisdrank of schoonmaakmiddel), geef dan per supermarkt de beste actuele aanbieding in die categorie en noem in 'product' precies welk merk/product en welke inhoud het is.\n" +
+    "- effectieve_prijs = wat één verpakking kost met de korting meegerekend (bijv. bij 1+1 gratis de helft, bij 2e halve prijs 75%).\n" +
+    "- afbeelding_url = directe link naar de productfoto (jpg/png/webp) op de site van de supermarkt; laat leeg als je die niet zeker weet.\n" +
+    "- Sorteer van goedkoop naar duur op prijs per kg/liter als die bekend is, anders op effectieve_prijs. Geef maximaal 6 supermarkten.\n" +
+    "Antwoord UITSLUITEND met JSON in dit formaat, zonder uitleg:\n" +
+    '{"resultaten":[{"supermarkt":"","product":"naam + inhoud, bijv. Hak bruine bonen 720 g","in_aanbieding":true,"actie":"bijv. 1+1 gratis of 25% korting","aanbiedingsprijs":0.00,"normale_prijs":0.00,"effectieve_prijs":0.00,"prijs_per_kg_of_l":0.00,"eenheid":"kg","geldig_van":"JJJJ-MM-DD","geldig_tot":"JJJJ-MM-DD","bron_url":"","afbeelding_url":""}],"opmerking":""}';
+}
+async function vraagGemini(prompt) {
+  let werkend = null; try { werkend = localStorage.getItem("kj_werkend_model"); } catch (e) {}
+  const lijst = [];
+  [model(), werkend].concat(RESERVE_MODELLEN).forEach(function (m) { if (m && lijst.indexOf(m) < 0) lijst.push(m); });
+  let laatsteFout = null; const details = [];
+  for (const m of lijst) {
+    try {
+      const res = await vraagModel(m, prompt);
+      try { localStorage.setItem("kj_werkend_model", m); } catch (e) {}
+      res.model = m;
+      return res;
+    } catch (e) {
+      laatsteFout = e; details.push(m + ": " + (e.origineel || e.message));
+      if (!e.doorgaan) break;   // bijv. ongeldige sleutel: geen zin om andere modellen te proberen
+    }
+  }
+  laatsteFout.details = details;
+  throw laatsteFout;
+}
+async function vraagModel(modelNaam, prompt) {
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + modelNaam + ":generateContent", {
+    method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": sleutel() },
+    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.1 } })
+  });
+  const data = await r.json();
+  if (!r.ok) {
+    const melding = (data.error && data.error.message) || ("HTTP " + r.status);
+    let nl = melding;
+    if (r.status === 429 || /quota|exhausted/i.test(melding)) nl = "Het gratis tegoed van Google is (voor nu) op. Probeer het later nog eens; het daglimiet wordt elke nacht (rond 09:00 uur) weer aangevuld.";
+    else if (r.status === 400 && /api key|API_KEY/i.test(melding)) nl = "De API-sleutel is ongeldig. Controleer hem bij ⚙ rechtsboven.";
+    else if (r.status === 403) nl = "Deze API-sleutel heeft geen toegang. Maak een nieuwe sleutel aan op aistudio.google.com.";
+    const fout = new Error(nl); fout.origineel = melding.slice(0, 300);
+    fout.doorgaan = r.status === 429 || r.status === 404 || r.status >= 500 || (r.status === 400 && !/api key|API_KEY/i.test(melding));
+    throw fout;
+  }
+  const c = data.candidates && data.candidates[0];
+  const tekst = c && c.content && c.content.parts ? c.content.parts.map(function (p) { return p.text || ""; }).join("") : "";
+  const bronnen = [];
+  ((c && c.groundingMetadata && c.groundingMetadata.groundingChunks) || []).forEach(function (g) { if (g.web && !bronnen.some(function (b) { return b.url === g.web.uri; })) bronnen.push({ url: g.web.uri, titel: g.web.title || g.web.uri }); });
+  if (!tekst) throw new Error("Geen antwoord ontvangen (" + ((c && c.finishReason) || "onbekend") + ")");
+  return { tekst: tekst, bronnen: bronnen };
+}
+function leesJSON(t) {
+  const blok = /```(?:json)?\s*([\s\S]*?)```/i.exec(t);
+  let s = blok ? blok[1] : t;
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a < 0 || b < a) throw new Error("Het antwoord bevatte geen bruikbare gegevens. Probeer het nog eens.");
+  return JSON.parse(s.slice(a, b + 1));
+}
+const getal = function (x) { const n = typeof x === "number" ? x : parseFloat(String(x || "").replace(",", ".")); return isFinite(n) && n > 0 ? n : null; };
+const euro = function (n) { return n == null ? "" : "€ " + n.toFixed(2).replace(".", ","); };
+function geldigTekst(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const d = new Date(iso + "T23:59:59"), nu = new Date();
+  const dagen = Math.floor((new Date(iso + "T00:00:00") - new Date(nu.getFullYear(), nu.getMonth(), nu.getDate())) / 86400000);
+  if (dagen < 0) return { tekst: "verlopen", bijna: true, verlopen: true };
+  const label = d.toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" });
+  return { tekst: "t/m " + label + (dagen === 0 ? " (vandaag)" : dagen === 1 ? " (morgen)" : " (nog " + dagen + " dagen)"), bijna: dagen <= 1 };
+}
+
+let bezig = false;
+let laatste = null;          // laatst getoonde zoekresultaat
+let sortering = "prijs";     // "prijs" | "afstand"
+let alleenAanb = false;
+const CACHE_UUR = 6, MAX_RES = 6;
+
+function cacheSleutel(product) { return modus + "|" + product.toLowerCase().trim() + "|" + (locatie && locatie.plaats ? locatie.plaats.toLowerCase() : "") + "|" + (modus === "alles" ? "a" + $("straalAlles").value : $("straal").value); }
+function leesCache(k) {
+  try { const c = JSON.parse(localStorage.getItem("kj_cache") || "{}")[k]; if (c && Date.now() - c.tijd < CACHE_UUR * 3600000) return c; } catch (e) {}
+  return null;
+}
+function schrijfCache(k, data) {
+  try {
+    const c = JSON.parse(localStorage.getItem("kj_cache") || "{}"); c[k] = data;
+    const keys = Object.keys(c).sort(function (a, b) { return c[b].tijd - c[a].tijd; });
+    keys.slice(30).forEach(function (x) { delete c[x]; });
+    localStorage.setItem("kj_cache", JSON.stringify(c));
+  } catch (e) {}
+}
+
+async function zoek(vernieuw) {
+  const product = $("product").value.trim();
+  if (!product || bezig) return;
+  bewaarRecent(product);
+  const k = cacheSleutel(product);
+  const c = !vernieuw && leesCache(k);
+  if (c) {
+    laatste = c;
+    (c.rij || []).forEach(function (r) { if (r.normaal && r.eff && r.normaal > r.eff * 3) r.normaal = null; });
+    if (modus === "boodschappen" && locatie && !Object.keys(vestigingen).length) { $("uitvoer").innerHTML = '<div class="status"><div class="spinner"></div>Openingstijden ophalen…</div>'; await zoekWinkels(); }
+    toonResultaat(); return;
+  }
+  if (!sleutel()) { openInstellingen(); return; }
+  bezig = true; $("zoekknop").disabled = true;
+  $("uitvoer").innerHTML = '<div class="status"><div class="spinner"></div>' + (modus === "alles" ? "Winkels en webshops" : "Folders") + " doorzoeken voor <b>" + esc(product) + "</b>… (duurt 10–30 sec.)</div>";
+  try {
+    if (modus === "boodschappen" && locatie && !winkels.length) await zoekWinkels();
+    const ant = await vraagGemini(modus === "alles" ? maakPromptAlles(product) : maakPrompt(product));
+    const d = leesJSON(ant.tekst);
+    let rij = (d.resultaten || []).map(function (x) {
+      const r = { winkel: x.supermarkt, product: x.product, aanb: !!x.in_aanbieding, actie: x.actie || "", prijs: getal(x.aanbiedingsprijs), normaal: getal(x.normale_prijs),
+                  eff: getal(x.effectieve_prijs) || getal(x.aanbiedingsprijs) || getal(x.normale_prijs), pkg: getal(x.prijs_per_kg_of_l), eenheid: x.eenheid || "kg",
+                  tot: x.geldig_tot, url: x.bron_url, waar: x.waar || "", verzend: getal(x.verzendkosten), img: /^https:\/\//.test(x.afbeelding_url || "") ? x.afbeelding_url : "",
+                  vestiging: (x.vestiging || "").replace(/\(leeg.*\)/i, "").trim(), vandaag: x.openingstijden_vandaag || "" };
+      if (r.normaal && r.eff && r.normaal > r.eff * 3) r.normaal = null;   // onrealistisch (bijv. multipack vergeleken met stuksprijs)
+      if (modus === "alles" && r.verzend && r.eff) r.eff += r.verzend;
+      const w = winkels.find(function (w) { return w.keten.toLowerCase() === String(r.winkel || "").toLowerCase(); });
+      r.km = w ? w.km : (r.vestiging && getal(x.afstand_km) ? getal(x.afstand_km) : null); r.lat = w ? w.lat : null; r.lon = w ? w.lon : null;
+      return r;
+    }).filter(function (x) { return x.winkel && x.eff; });
+    // verlopen aanbieding: terug naar de normale prijs
+    rij.forEach(function (x) {
+      if (x.aanb && x.tot && /^\d{4}-\d{2}-\d{2}$/.test(x.tot) && dagenTot(x.tot) < 0) {
+        x.aanb = false;
+        if (x.normaal && x.normaal > x.eff) { if (x.pkg) x.pkg = x.pkg * x.normaal / x.eff; x.eff = x.normaal; }
+      }
+    });
+    const perKg = modus === "boodschappen" && rij.length > 1 && rij.every(function (x) { return x.pkg; });
+    rij.sort(function (a, b) { return perKg ? a.pkg - b.pkg : a.eff - b.eff; });
+    laatste = { product: product, modus: modus, rij: rij.slice(0, MAX_RES), perKg: perKg, bronnen: ant.bronnen, opmerking: d.opmerking || "", model: ant.model, tijd: Date.now(), plaats: locatie && locatie.plaats || "" };
+    schrijfCache(k, laatste);
+    toonResultaat();
+  } catch (e) {
+    $("uitvoer").innerHTML = '<div class="fout">Zoeken mislukt: ' + esc(e.message) + "<br>Werkt het blijvend niet? Controleer je sleutel bij ⚙ rechtsboven." +
+      (e.details && e.details.length ? '<details style="margin-top:8px"><summary>Technische details</summary><pre style="white-space:pre-wrap;font-size:12px;margin:6px 0 0">' + esc(e.details.join("\n\n")) + "</pre></details>" : "") + "</div>";
+  } finally { bezig = false; $("zoekknop").disabled = false; }
+}
+
+function dagenTot(iso) { const n = new Date(); return Math.round((new Date(iso + "T00:00:00") - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000); }
+function totVeld(x) {
+  if (!x.aanb) return "";
+  if (!x.tot || !/^\d{4}-\d{2}-\d{2}$/.test(x.tot)) return '<div class="totveld onbekend"><small>Aanbieding t/m</small><b>onbekend</b><span>check folder</span></div>';
+  const d = dagenTot(x.tot), dag = new Date(x.tot + "T12:00:00").toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" });
+  const rest = d === 0 ? "laatste dag!" : d === 1 ? "nog 1 dag" : "nog " + d + " dagen";
+  return '<div class="totveld' + (d <= 1 ? " bijna" : "") + '"><small>Aanbieding t/m</small><b>' + esc(dag) + "</b><span>" + rest + "</span></div>";
+}
+function deelTekst(x, product) {
+  return "Koopje: " + (x.product || product) + " bij " + x.winkel + " voor " + euro(x.eff) + (x.aanb && x.actie ? " (" + x.actie + ")" : "") +
+    (x.aanb && x.tot ? ", geldig t/m " + new Date(x.tot + "T12:00:00").toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" }) : "") + (x.url ? "\n" + x.url : "");
+}
+async function deel(tekst) {
+  if (navigator.share) { try { await navigator.share({ text: tekst }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(tekst); melding("Gekopieerd – plak het in WhatsApp of een bericht."); }
+  catch (e) { window.open("https://wa.me/?text=" + encodeURIComponent(tekst), "_blank"); }
+}
+function melding(t) {
+  let el = $("toast"); if (!el) { el = document.createElement("div"); el.id = "toast"; el.className = "toast"; document.body.appendChild(el); }
+  el.textContent = t; el.classList.add("zicht"); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove("zicht"); }, 2600);
+}
+// Navigatie alleen bij een fysieke winkel (supermarkt of "winkel"); webshops krijgen geen knop
+function navUrl(x, L) {
+  if (x.lat != null && x.lon != null) return "https://www.google.com/maps/dir/?api=1&destination=" + x.lat + "," + x.lon;
+  if (x.vestiging) return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(x.vestiging);
+  const fysiek = L.modus === "boodschappen" || /winkel/i.test(x.waar || "");
+  if (!fysiek) return "";
+  return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(x.winkel + (L.plaats ? " " + L.plaats : ""));
+}
+// Openingsstatus van de (dichtstbijzijnde) vestiging, en zo nodig de dichtstbijzijnde die nu open is
+function openInfo(x, L) {
+  if (L.modus === "boodschappen") {
+    const lijst = vestigingen[x.winkel] || vestigingen[Object.keys(vestigingen).find(function (k) { return k.toLowerCase() === String(x.winkel).toLowerCase(); })];
+    if ((!lijst || !lijst.length) && vestigingenStatus === "laden") return { html: '<div class="openst onbekend">⏳ Openingstijden laden…</div>' };
+    if (!lijst || !lijst.length) return { html: openLabel(null) };
+    const st = openStatus(lijst[0].week);
+    if (!st) return { html: openLabel(null) };
+    let alt = "";
+    if (!st.open) {
+      const open = lijst.slice(1).find(function (v) { const s2 = openStatus(v.week); return s2 && s2.open; });
+      alt = open ? '<a class="ak altopen" href="https://www.google.com/maps/dir/?api=1&destination=' + open.lat + "," + open.lon + '" target="_blank" rel="noopener" title="' + esc(open.naam) + '">🟢 Nu open: ' + esc(open.naam.split(" – ")[0]) + (open.naam.indexOf(", ") > -1 ? " " + esc(open.naam.split(", ").pop()) : "") + " · " + open.km.toFixed(1).replace(".", ",") + " km</a>"
+                 : '<span class="geenopen">Geen open ' + esc(x.winkel) + " binnen 15 km</span>";
+    }
+    return { html: openLabel(st), alt: alt };
+  }
+  if (!x.vestiging) return { html: "" };
+  const st = statusVandaagAlleen(leesVandaag(x.vandaag));
+  if (!st) return { html: "" };
+  const alt = st.open ? "" : '<a class="ak altopen" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(x.winkel + (L.plaats ? " " + L.plaats : "")) + '" target="_blank" rel="noopener">🔎 Andere vestiging</a>';
+  return { html: openLabel(st, true), alt: alt };
+}
+function openLabel(st, ai) {
+  if (!st) return '<div class="openst onbekend">⚪ Openingstijden onbekend</div>';
+  const kop = st.klasse === "open" ? "🟢 OPEN" : st.klasse === "bijna" ? "🟠 SLUIT BIJNA" : "🔴 GESLOTEN";
+  const rest = st.tekst.replace(/^Open · /, "").replace(/^Gesloten · /, "").replace(/^Sluit over /, "over ").replace(/^Gesloten$/, "").replace(/^Vandaag gesloten$/, "vandaag");
+  return '<div class="openst ' + st.klasse + '"><b>' + kop + "</b>" + (rest ? " · " + rest : "") + (ai ? ' <small>(volgens AI)</small>' : "") + "</div>";
+}
+function fotoHtml(x, L) {
+  const leeg = L.modus === "alles" ? "📦" : "🛒";
+  if (!x.img) return '<div class="foto leeg">' + leeg + "</div>";
+  return '<img class="foto" src="' + esc(x.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<div class=&quot;foto leeg&quot;>' + leeg + '</div>\'">';
+}
+
+function toonResultaat() {
+  const L = laatste; if (!L) return;
+  let rij = L.rij.slice();
+  if (alleenAanb) rij = rij.filter(function (x) { return x.aanb; });
+  if (sortering === "afstand") rij.sort(function (a, b) { return (a.km == null ? 999 : a.km) - (b.km == null ? 999 : b.km); });
+  if (!L.rij.length) { $("uitvoer").innerHTML = '<div class="fout">Geen prijzen gevonden voor <b>' + esc(L.product) + "</b>. Probeer een andere omschrijving (bijv. alleen merk + product).</div>"; return; }
+  const prijzen = L.rij.map(function (x) { return L.perKg ? x.pkg : x.eff; });
+  const min = Math.min.apply(null, prijzen), max = Math.max.apply(null, prijzen);
+  const best = L.rij[0];
+  const oud = Date.now() - L.tijd > 60000;
+  let h = '<div class="kop2"><div><h2>' + esc(L.product) + '</h2><small>' + L.rij.length + " resultaten · " + (L.perKg ? "op prijs per kg/liter" : L.modus === "alles" ? "incl. verzending" : "per stuk") +
+    (oud ? " · opgeslagen om " + new Date(L.tijd).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) + ' <a href="#" onclick="zoek(true); return false">vernieuwen</a>' : "") + "</small></div></div>";
+  h += '<div class="samenvatting"><div>🏆 Goedkoopst: <b>' + esc(best.winkel) + "</b> " + euro(best.eff) + (L.perKg ? " (" + euro(best.pkg) + "/" + esc(best.eenheid) + ")" : "") + "</div>" +
+    (L.rij.length > 1 && max > min ? "<div>💰 Tot <b>" + euro(L.perKg ? (max - min) * (best.eff / best.pkg) : max - min) + "</b> goedkoper dan de duurste</div>" : "") + "</div>";
+  const fm = feestdagMelding(); if (fm) h += '<div class="feest">' + fm + "</div>";
+  h += '<div class="filters">' +
+    '<label class="schakel"><input type="checkbox" ' + (alleenAanb ? "checked" : "") + ' onchange="alleenAanb=this.checked; toonResultaat()"> Alleen aanbiedingen</label>' +
+    (L.modus === "boodschappen" && L.rij.some(function (x) { return x.km != null; }) ? '<div class="seg"><button class="' + (sortering === "prijs" ? "aan" : "") + '" onclick="sortering=\'prijs\'; toonResultaat()">💶 Goedkoopst</button><button class="' + (sortering === "afstand" ? "aan" : "") + '" onclick="sortering=\'afstand\'; toonResultaat()">📍 Dichtstbij</button></div>' : "") +
+    "</div>";
+  if (!rij.length) h += '<div class="fout" style="background:#f8fafc;color:#475569;border-color:#e2e8f0">Geen aanbiedingen gevonden; zet het filter uit om de vaste prijzen te zien.</div>';
+  const kleuren = ["linear-gradient(135deg,#fde047,#f59e0b)", "linear-gradient(135deg,#e2e8f0,#94a3b8)", "linear-gradient(135deg,#fdba74,#c2410c)", "linear-gradient(135deg,#34d399,#059669)", "linear-gradient(135deg,#2dd4bf,#0d9488)", "linear-gradient(135deg,#67e8f9,#0891b2)"];
+  rij.forEach(function (x) {
+    const i = L.rij.indexOf(x);
+    const besparing = x.aanb && x.normaal && x.normaal > x.eff + 0.004 ? x.normaal - x.eff : 0;
+    const id = L.rij.indexOf(x);
+    const oi = openInfo(x, L);
+    h += '<div class="res' + (i === 0 ? " eerste" : "") + '">' +
+      '<div class="rang" style="background:' + kleuren[Math.min(i, 5)] + '">' + (i + 1) + "</div>" +
+      '<div class="midden met-foto">' + fotoHtml(x, L) + '<div><div class="naam">' + esc(x.winkel) + (x.km != null ? '<span class="km">' + (x.vestiging && x.lat == null ? "± " : "") + x.km.toFixed(x.km >= 10 ? 0 : 1).replace(".", ",") + " km</span>" : "") + "</div>" +
+        oi.html +
+        '<div class="prod">' + esc(x.product || "") + "</div>" +
+        '<div class="labels">' + (x.aanb ? '<span class="actie">🏷️ ' + esc(x.actie || "Aanbieding") + "</span>" : '<span class="geen">Vaste prijs</span>') +
+        (besparing ? '<span class="bespaar">bespaar ' + euro(besparing) + " (" + Math.round(besparing / x.normaal * 100) + "%)</span>" : "") +
+        (x.waar ? '<span class="soort">' + (/winkel/i.test(x.waar) && !/online/i.test(x.waar) ? "🏬 " : "🌐 ") + esc(x.waar) + "</span>" : "") +
+        (x.verzend ? '<span class="soort">incl. ' + euro(x.verzend) + " verzending</span>" : "") + "</div>" +
+        (x.vestiging ? '<div class="vestiging">📍 ' + esc(x.vestiging) + "</div>" : "") + "</div></div>" +
+      '<div class="rechts"><div class="prijsblok"><div class="prijs">' + euro(x.eff) + "</div>" + (besparing ? '<div class="oud">' + euro(x.normaal) + "</div>" : "") +
+        (x.pkg ? '<div class="perkg">' + euro(x.pkg) + " / " + esc(x.eenheid) + "</div>" : "") + "</div>" + totVeld(x) + "</div>" +
+      '<div class="acties">' + (oi.alt || "") +
+        (navUrl(x, L) ? '<a class="ak nav" href="' + esc(navUrl(x, L)) + '" target="_blank" rel="noopener">🧭 Navigeer</a>' : "") +
+        '<button class="ak" onclick="bewaarKoopje(' + id + ')">⭐ Bewaar</button>' +
+        '<button class="ak" onclick="deel(deelTekst(laatste.rij[' + id + '], laatste.product))">📤 Delen</button>' +
+        (x.url && /^https?:\/\//.test(x.url) ? '<a class="ak" href="' + esc(x.url) + '" target="_blank" rel="noopener">↗ Bekijk</a>' : "") +
+      "</div></div>";
+  });
+  h += '<div class="onder"><button class="ak breed" onclick="deel(overzichtTekst())">📤 Deel hele overzicht</button></div>';
+  if (L.opmerking) h += '<div class="let" style="text-align:left;margin:4px 4px 12px">ℹ️ ' + esc(L.opmerking) + "</div>";
+  if (L.bronnen && L.bronnen.length) h += '<details class="bronnen"><summary><b>Gevonden bronnen (' + L.bronnen.length + ")</b></summary><ul>" + L.bronnen.slice(0, 10).map(function (b) { return '<li><a href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.titel) + "</a></li>"; }).join("") + "</ul></details>";
+  if (L.model) h += '<div class="let">Gezocht met ' + esc(L.model) + "</div>";
+  $("uitvoer").innerHTML = h;
+}
+function overzichtTekst() {
+  const L = laatste;
+  return "Koopjes voor " + L.product + (L.plaats ? " (" + L.plaats + ")" : "") + ":\n" + L.rij.map(function (x, i) {
+    return (i + 1) + ". " + x.winkel + " – " + euro(x.eff) + (x.aanb && x.actie ? " (" + x.actie + (x.tot ? ", t/m " + new Date(x.tot + "T12:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) : "") + ")" : "");
+  }).join("\n");
+}
+
+// ===================== MIJN KOOPJES (bewaard) =====================
+function leesBewaard() { try { return JSON.parse(localStorage.getItem("kj_bewaard") || "[]"); } catch (e) { return []; } }
+function bewaarKoopje(i) {
+  const x = laatste.rij[i], lijst = leesBewaard();
+  if (lijst.some(function (b) { return b.winkel === x.winkel && b.product === (x.product || laatste.product) && b.eff === x.eff; })) { melding("Staat al in Mijn koopjes"); return; }
+  lijst.unshift({ winkel: x.winkel, product: x.product || laatste.product, eff: x.eff, actie: x.aanb ? x.actie : "", tot: x.aanb ? x.tot : "", url: x.url || "", zoek: laatste.product, tijd: Date.now() });
+  try { localStorage.setItem("kj_bewaard", JSON.stringify(lijst.slice(0, 50))); } catch (e) {}
+  toonBewaard(); melding("⭐ Bewaard in Mijn koopjes");
+}
+function verwijderBewaard(i) { const l = leesBewaard(); l.splice(i, 1); try { localStorage.setItem("kj_bewaard", JSON.stringify(l)); } catch (e) {} toonBewaard(); }
+function ruimVerlopenOp() { const l = leesBewaard().filter(function (b) { return !(b.tot && /^\d{4}-\d{2}-\d{2}$/.test(b.tot) && dagenTot(b.tot) < 0); }); try { localStorage.setItem("kj_bewaard", JSON.stringify(l)); } catch (e) {} toonBewaard(); }
+function toonBewaard() {
+  const l = leesBewaard(), el = $("bewaard");
+  $("bewaardAantal").textContent = l.length;
+  $("bewaardBlok").style.display = l.length ? "block" : "none";
+  const verlopen = l.filter(function (b) { return b.tot && /^\d{4}-\d{2}-\d{2}$/.test(b.tot) && dagenTot(b.tot) < 0; }).length;
+  el.innerHTML = l.map(function (b, i) {
+    const d = b.tot && /^\d{4}-\d{2}-\d{2}$/.test(b.tot) ? dagenTot(b.tot) : null;
+    const status = d == null ? (b.actie ? "einddatum onbekend" : "vaste prijs") : d < 0 ? "verlopen" : d === 0 ? "laatste dag!" : "t/m " + new Date(b.tot + "T12:00:00").toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" });
+    return '<div class="bw' + (d != null && d < 0 ? " weg" : "") + '"><div><b>' + esc(b.winkel) + "</b> · " + euro(b.eff) + (b.actie ? ' <span class="actie">' + esc(b.actie) + "</span>" : "") +
+      '<div class="prod">' + esc(b.product) + '</div></div><div class="bw-r"><span class="' + (d != null && d <= 1 ? "rood" : "") + '">' + status + "</span>" +
+      '<div class="bw-k">' + (b.url ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener">↗</a>' : "") + '<button onclick="verwijderBewaard(' + i + ')" aria-label="Verwijderen">✕</button></div></div></div>';
+  }).join("") + (verlopen ? '<button class="ak breed" style="margin-top:8px" onclick="ruimVerlopenOp()">🧹 ' + verlopen + " verlopen koopje" + (verlopen > 1 ? "s" : "") + " verwijderen</button>" : "");
+}
+
+// ===================== INSPREKEN =====================
+function startSpraak() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { melding("Inspreken werkt niet in deze browser (gebruik Chrome of Safari)."); return; }
+  const r = new SR(); r.lang = "nl-NL"; r.interimResults = false; r.maxAlternatives = 1;
+  $("micKnop").classList.add("luistert");
+  r.onresult = function (e) { $("product").value = e.results[0][0].transcript; zoek(); };
+  r.onerror = function (e) { if (e.error === "not-allowed") melding("Microfoon niet toegestaan."); };
+  r.onend = function () { $("micKnop").classList.remove("luistert"); };
+  try { r.start(); } catch (e) { $("micKnop").classList.remove("luistert"); }
+}
+function voorbeeld(t, m) { zetModus(m); $("product").value = t; zoek(); }
+
+// ===================== RECENTE ZOEKOPDRACHTEN =====================
+function bewaarRecent(p) {
+  let r = []; try { r = JSON.parse(localStorage.getItem("kj_recent") || "[]"); } catch (e) {}
+  r = [p].concat(r.filter(function (x) { return x.toLowerCase() !== p.toLowerCase(); })).slice(0, 6);
+  try { localStorage.setItem("kj_recent", JSON.stringify(r)); } catch (e) {}
+  toonRecent();
+}
+function toonRecent() {
+  let r = []; try { r = JSON.parse(localStorage.getItem("kj_recent") || "[]"); } catch (e) {}
+  $("recent").innerHTML = r.map(function (x) { return '<button type="button" onclick="$(\'product\').value=this.textContent; zoek()">' + esc(x) + "</button>"; }).join("");
+}
+
+// ===================== START =====================
+try { $("straal").value = localStorage.getItem("kj_straal") || "5000"; $("straalAlles").value = localStorage.getItem("kj_straal_alles") || "30"; } catch (e) {}
+toonRecent();
+toonBewaard();
+try { zetModus(localStorage.getItem("kj_modus") || "boodschappen"); } catch (e) { zetModus("boodschappen"); }
+bepaalLocatie();
+</script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
